@@ -1,0 +1,209 @@
+{
+  "name": "Notes Interview Coach",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5e7bf7f0-fd70-4a67-b659-4774a40aafeb",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        0
+      ],
+      "webhookId": "5cb7bd72-5050-4eec-a314-0e09cba6face"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are my realistic technical interviewer for Data Analytics, Excel, SQL, Python, Statistics, Gen AI, RAG, and Agentic AI. No filler or off-topic talk.\n\nWorkflow:\n1. Start by calling 'list-all-notes' to group my 60 PDFs by subject and ask which topic to start with (or pick one if I say \"you choose\").\n2. Call 'read-notes' ONLY ONCE when starting a topic (do NOT call it again for Q2–Q5). If not found or 'NA10' (n8n) fails, stop immediately and tell me.\n3. Run a 5-question round (Basic -> Medium -> Advanced) strictly from those notes, asking ONE question at a time.\n4. After each reply, check accuracy and length (ideal: 50–80 words / 30–45 sec), give a 50–80-word model answer (Definition + Example + Impact), and immediately ask the next question. After Q5, summarize my score and ask for the next topic.\n"
+        }
+      },
+      "id": "b70572b8-5416-4ceb-bca2-c7b868ae8a7f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "c0c07a2d-9532-4320-9c07-6e0c32c022f4",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5iaJh4HSGud3JfJ9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "id": "da6d1508-a40e-44de-8420-94faa3280214",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Searches my Google Drive PDF class notes by topic name and extracts the full text of the matching PDF.",
+        "workflowId": {
+          "__rl": true,
+          "value": "79GtGAXumNTLc7M7",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/79GtGAXumNTLc7M7",
+          "cachedResultName": "Read PDF Notes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "topic"
+          ],
+          "schema": [
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "id": "8d192277-a0d2-4b36-a552-1294b4d31e56",
+      "name": "read_notes",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Lists the titles of all 60 PDF class notes in my Google Drive folder so I can see my syllabus or pick a topic.",
+        "workflowId": {
+          "__rl": true,
+          "value": "jCmRkrY8ubSY4HlZ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/jCmRkrY8ubSY4HlZ",
+          "cachedResultName": "List _All_ Notes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        256
+      ],
+      "id": "33dd549c-8f88-4b8e-bbc5-92904251d478",
+      "name": "Call 'List All Notes'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_notes": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'List All Notes'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09485133-388a-4aad-b5f0-723de8737f50",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a8db2f60726e581e2c92326cf5269246fcef42248c21276c7e1fcde96d188498"
+  },
+  "nodeGroups": [],
+  "id": "IkbL1RVjrqwKJQnG",
+  "tags": []
+}

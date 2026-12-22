@@ -1,0 +1,99 @@
+{
+  "name": "List _All_ Notes",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "30f23504-e3a2-4a8e-9335-7c4bf4b1b9b5",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "limit": 100,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1C8WijmbnT_ade8MUetdrODyvv2Pzc2Xj",
+            "mode": "list",
+            "cachedResultName": "Data Analytics with AI & Gen AI-Notes",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1C8WijmbnT_ade8MUetdrODyvv2Pzc2Xj"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bb537554-688f-4587-9fa5-f085bca06ecf",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Lmy3cnhT7JXgfgg1",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { all_notes_list: $input.all().map(item => item.json.name).join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b657c1d3-d449-41be-86bc-2b50e32205be",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "70ee6b37-f968-4c27-86e0-c56f62f5ba09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a8db2f60726e581e2c92326cf5269246fcef42248c21276c7e1fcde96d188498"
+  },
+  "nodeGroups": [],
+  "id": "jCmRkrY8ubSY4HlZ",
+  "tags": []
+}
