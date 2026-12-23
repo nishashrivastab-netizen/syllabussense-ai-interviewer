@@ -29,13 +29,13 @@ Once fixed, the system runs smoothly in three steps:
 3. **Evaluate & Coach:** After each reply, it checks accuracy and 30–45 second pacing, provides a model answer, and moves to the next question.
 
 ### 1. Main AI Interviewer & Live Chat Output
-![Main AI Agent Workflow](main-workflow.png)
+![Main AI Agent Workflow](Screenshots/main-workflow.png)
 
 ### 2. Dynamic Syllabus Indexing (`List All Notes` Sub-workflow)
-![List All Notes Workflow](list-notes-workflow.png)
+![List All Notes Workflow](Screenshots/list-notes-workflow.png)
 
 ### 3. PDF Extraction & Conditional Error Handling (`Read PDF Notes` Sub-workflow)
-![Read PDF Notes Workflow](read-pdf-workflow.png)
+![Read PDF Notes Workflow](Screenshots/read-pdf-workflow.png)
 
 ## 5. Key Outcome & Impact
 * **Automated 59+ Lecture Notes:** Converted static PDF coursework into a voice-ready, self-paced interview simulator.
