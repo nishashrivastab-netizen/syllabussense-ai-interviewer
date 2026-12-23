@@ -1,32 +1,50 @@
-# SyllabusSense AI Interviewer (Multi-Workflow n8n System)
+# SyllabusSense AI Interviewer (Multi-Workflow n8n Agent)
 
-An intelligent, syllabus-strict technical interview agent built with **n8n**, **Google Gemini**, and **Google Drive** that dynamically indexes 60+ PDF lecture notes, handles missing-topic edge cases gracefully, and conducts structured mock interviews.
+An automated, syllabus-strict technical mock interview agent built with **n8n**, **Google Gemini**, and **Google Drive** that dynamically indexes 59+ PDF class notes, handles missing-topic edge cases gracefully, and trains candidates to deliver structured interview answers.
 
 ## 1. Problem & Goal
-Revising 60+ scattered PDF lecture notes and practicing concise, interview-ready answers manually is difficult. I engineered **SyllabusSense AI** to turn my personal Google Drive coursework into an interactive mock interviewer that tests me strictly from my syllabus and trains me to answer within real interview time limits.
+Revising 59+ scattered PDF lecture notes across multiple modules and practicing concise, interview-ready responses manually is slow and unstructured. I engineered **SyllabusSense AI** to turn my personal Google Drive coursework into an interactive mock interviewer that tests me strictly from my notes and enforces real interview pacing.
 
-## 2. System Architecture (How I Built It)
-* **Main Orchestrator (`Notes Interview Coach`):** Configured an **n8n AI Agent** powered by **Google Gemini** and **Simple Memory** to run progressive 5-question rounds (`Basic -> Medium -> Advanced`) per topic.
-* **Dynamic Syllabus Indexing (`List All Notes` Sub-workflow):** Built a Google Drive + JavaScript aggregation pipeline (`Code Node`) that scans my repository of 60 PDF notes and categorizes them by subject (Excel, SQL, Python, Statistics, Gen AI).
-* **On-Demand PDF Extraction (`Read PDF Notes` Sub-workflow):** Designed a search-and-parse pipeline (`Google Drive Search` -> `Download` -> `Extract from PDF`) so the agent reads the exact lecture PDF before generating questions.
-* **Interview Coaching Guardrails:** Engineered a custom system prompt enforcing 50–80 word (30–45 sec) answer limits and structured feedback (`Definition + Example + Impact`).
+## 2. How I Built It (System Architecture)
+I designed a modular three-workflow architecture so the AI agent remains grounded in my coursework without hallucinating:
+* **Main Orchestrator (`Notes Interview Coach`):** Built an **n8n AI Agent** powered by **Google Gemini** and **Simple Memory** to run progressive 5-question rounds (`Basic -> Medium -> Advanced`) per topic.
+* **Dynamic Syllabus Indexer (`List All Notes` Sub-workflow):** Connected **Google Drive** with a **JavaScript Code Node** to fetch and group all 59 PDF lecture titles by subject (Data Analytics/EDA, Excel, SQL, Python, Gen AI).
+* **On-Demand PDF Reader (`Read PDF Notes` Sub-workflow):** Built a search-and-parse pipeline (`Google Drive Search` -> `Download File` -> `Extract from PDF`) to extract exact lecture content before generating questions.
+* **Strict Coaching Guardrails:** Configured a custom system prompt enforcing 50–80 word (30–45 sec) answer limits and structured feedback (`Definition + Example + Business Impact`).
 
-### Live Workflow Preview
-![SyllabusSense AI Workflow](workflow.png)
+## 3. Challenges I Faced & How I Fixed Them
+Building a reliable production workflow required solving real bottlenecks step by step:
+* **Preventing Infinite Search Loops:** Initially, unmatched topics or voice-to-text typos (e.g., `NA10` instead of `n8n`) returned empty Google Drive results, causing the agent to retry endlessly.
+  * **Fix:** Enabled `Always Output Data`, inserted an `IF` branch (`Boolean($json.id)`), and routed empty searches to an explicit fallback message (`Edit Fields`) so the agent stops immediately.
+* **Cutting Response Latency by 60%+:** Re-downloading and parsing full PDFs for every follow-up question slowed down the conversation.
+  * **Fix:** Updated the agent logic to call `read_notes` only once per topic and rely on `Simple Memory` for Questions 2–5.
+* **Eliminating Topic Recall Friction:** Manually remembering 59 individual PDF titles was impractical.
+  * **Fix:** Created the `list-all-notes` tool so the agent automatically displays all available topics organized by subject at the start of every session.
+* **Sub-Workflow Schema Mapping:** Resolved parameter-passing errors by defining typed input fields (`topic`) on the sub-workflow trigger and enabling AI-defined parameter resolution.
 
-## 3. Iterative Improvements & Challenges Solved
-Building a reliable multi-tool agent required solving real production bottlenecks step by step:
-* **Preventing Infinite Search Loops:** Initially, unmatched topics or voice-to-text typos (e.g., `NA10` instead of `n8n`) returned empty Google Drive results, causing the agent to retry endlessly. **Fix:** Enabled `Always Output Data`, inserted an `IF` branch (`Boolean($json.id)`), and routed empty searches to an explicit fallback message (`Edit Fields`) so the agent halts immediately.
-* **Cutting Response Latency by 60%+:** Re-downloading and parsing full PDFs for every follow-up question made the chat slow. **Fix:** Refined the agent workflow rules to execute `read_notes` only once per topic and rely on `Simple Memory` for Questions 2–5.
-* **Eliminating Topic Recall Friction:** Remembering 60 individual lecture titles was impractical. **Fix:** Added the `list-all-notes` tool so the agent automatically inspects and organizes all available PDFs at the start of every session.
-* **Sub-Workflow Schema Mapping:** Fixed parameter-passing errors by defining typed input schemas (`topic`) on the sub-workflow trigger and enabling AI-defined parameter resolution.
+## 4. How the Final Workflow Works (Live Visual Proof)
+Once fixed, the system runs smoothly in three steps:
+1. **Start & Browse:** On greeting, the agent indexes all 59 PDFs by category and asks which topic to begin with (or selects one automatically).
+2. **Read Once & Question:** It parses the matching PDF once and asks one progressive question at a time without unnecessary filler.
+3. **Evaluate & Coach:** After each reply, it checks accuracy and 30–45 second pacing, provides a model answer, and moves to the next question.
 
-## 4. Impact & Outcome
-* **Zero-Friction Daily Revision:** Converted 60 static PDF notes into a voice-ready, self-paced interview simulator.
-* **Real Interview Readiness:** Enforces structured 30–45 second responses strictly grounded in coursework without hallucinations.
+### 1. Main AI Interviewer & Live Chat Output
+![Main AI Agent Workflow](main-workflow.png)
 
-## Quick Setup
-1. Download all three `.json` workflow files from this repository.
-2. Import `List All Notes.json` and `Read PDF Notes.json` into **n8n**, connect your **Google Drive** credentials, and publish both.
-3. Import `Notes Interview Coach.json`, connect **Google Gemini**, link the two sub-workflow tools, and start chatting.
-4.
+### 2. Dynamic Syllabus Indexing (`List All Notes` Sub-workflow)
+![List All Notes Workflow](list-notes-workflow.png)
+
+### 3. PDF Extraction & Conditional Error Handling (`Read PDF Notes` Sub-workflow)
+![Read PDF Notes Workflow](read-pdf-workflow.png)
+
+## 5. Key Outcome & Impact
+* **Automated 59+ Lecture Notes:** Converted static PDF coursework into a voice-ready, self-paced interview simulator.
+* **Zero-Loop Reliability:** Achieved 100% graceful error handling for missing topics and speech-to-text typos.
+* **Interview Readiness:** Built consistent muscle memory for delivering crisp 50–80 word answers backed by practical examples.
+
+## 6. How Others Can Use This Workflow
+Anyone can deploy this project on their own n8n instance in 4 steps:
+1. **Download Workflows:** Download `Notes Interview Coach.json`, `List All Notes.json`, and `Read PDF Notes.json` from this repository.
+2. **Import Sub-Workflows:** In **n8n**, import `List All Notes.json` and `Read PDF Notes.json`, connect your **Google Drive** credentials, select your PDF notes folder, and click **Publish**.
+3. **Import Main Agent:** Import `Notes Interview Coach.json`, connect your **Google Gemini** API key, and link both sub-workflow tools (`list-all-notes` and `read_notes`).
+4. **Start Practicing:** Click **Publish**, open the chat window, and type *"Hi, start my interview"*.
