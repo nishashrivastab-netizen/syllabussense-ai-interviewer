@@ -23,6 +23,7 @@ Building a reliable production workflow required solving real bottlenecks step b
 * **Sub-Workflow Schema Mapping:** Resolved parameter-passing errors by defining typed input fields (`topic`) on the sub-workflow trigger and enabling AI-defined parameter resolution.
 
 ## 4. How the Final Workflow Works (Live Visual Proof)
+🎥 **[Watch Live Demo Video (Google Drive)](https://drive.google.com/file/d/14DOtt8WQlAZDvSc7QXn7UTQs5a5zj0aj/view?usp=sharing)**
 Once fixed, the system runs smoothly in three steps:
 1. **Start & Browse:** On greeting, the agent indexes all 59 PDFs by category and asks which topic to begin with (or selects one automatically).
 2. **Read Once & Question:** It parses the matching PDF once and asks one progressive question at a time without unnecessary filler.
